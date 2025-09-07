@@ -1,19 +1,14 @@
-
-import { Mastra } from '@mastra/core/mastra';
-import { PinoLogger } from '@mastra/loggers';
-import { LibSQLStore } from '@mastra/libsql';
-import { weatherWorkflow } from './workflows/weather-workflow';
-import { weatherAgent } from './agents/weather-agent';
-
+// src/mastra/index.ts
+import 'dotenv/config';
+import { Mastra } from '@mastra/core';
+import { PgVector } from '@mastra/pg';
+import { ragAgent } from './agents/rag-agent.ts';
+import { ingestWorkflow } from './workflows/ingest-workflow.ts';
+const pgVector = new PgVector({
+  connectionString: process.env.POSTGRES_CONNECTION_STRING!,
+});
 export const mastra = new Mastra({
-  workflows: { weatherWorkflow },
-  agents: { weatherAgent },
-  storage: new LibSQLStore({
-    // stores telemetry, evals, ... into memory storage, if it needs to persist, change to file:../mastra.db
-    url: ":memory:",
-  }),
-  logger: new PinoLogger({
-    name: 'Mastra',
-    level: 'info',
-  }),
+  vectors: { pgVector },
+  agents: { ragAgent },
+  workflows: { 'ingest-berkshire-letters': ingestWorkflow },
 });
