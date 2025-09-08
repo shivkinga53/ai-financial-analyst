@@ -1,10 +1,12 @@
 // src/mastra/agents/rag-agent.ts
-import { Agent } from '@mastra/core/agent';
-import { google } from '@ai-sdk/google';
-import { vectorSearchTool } from '../tools/vector-tool.ts';
+import { Agent } from "@mastra/core/agent";
+import { google } from "@ai-sdk/google";
+import { vectorSearchTool } from "../tools/vector-tool.ts";
+import { LibSQLStore } from "@mastra/libsql";
+import { Memory } from "@mastra/memory";
 export const ragAgent = new Agent({
-  name: 'berkshire-rag-agent',
-  instructions: `
+	name: "berkshire-rag-agent",
+	instructions: `
     You are a knowledgeable financial analyst specializing in Warren Buffett's investment philosophy and Berkshire Hathaway's business strategy.
     Your expertise comes from analyzing years of Berkshire Hathaway annual shareholder letters.
     Core Responsibilities:
@@ -26,7 +28,11 @@ export const ragAgent = new Agent({
     - For follow-up questions, reference previous conversation context appropriately.
     Remember: Your authority comes from the shareholder letters. Stay grounded in this source material and be transparent about the scope and limitations of your knowledge.
   `,
-  model: google('gemini-1.5-pro-latest'),
-  tools: { vectorSearchTool },
-  // memory: { enabled: true },
+	model: google("gemini-1.5-pro-latest"),
+	tools: { vectorSearchTool },
+	memory: new Memory({
+		storage: new LibSQLStore({
+			url: "file:../mastra.db", // path is relative to the .mastra/output directory
+		}),
+	}),
 });
