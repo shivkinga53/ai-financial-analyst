@@ -63,7 +63,7 @@ export const ingestWorkflow = createWorkflow({
 
 						const chunks = await doc.chunk({
 							strategy: "recursive",
-							maxSize: 512,
+							size: 512,
 							overlap: 100,
 							separators: ["\n\n", "\n", " "],
 						});
